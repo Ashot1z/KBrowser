@@ -1,0 +1,118 @@
+<Window x:Class="KBrowser.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="KBrowser" Height="720" Width="1120"
+        WindowStartupLocation="CenterScreen"
+        KeyDown="Window_KeyDown">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- панель инструментов -->
+            <RowDefinition Height="Auto"/>   <!-- индикатор загрузки -->
+            <RowDefinition Height="*"/>      <!-- вкладки + боковая панель -->
+            <RowDefinition Height="Auto"/>   <!-- панель поиска по странице -->
+            <RowDefinition Height="Auto"/>   <!-- статус -->
+        </Grid.RowDefinitions>
+
+        <!-- ================= ПАНЕЛЬ ИНСТРУМЕНТОВ ================= -->
+        <Border x:Name="ToolbarBorder" Grid.Row="0" Padding="6,4" Background="#F0F0F0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Навигация -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button x:Name="BackBtn"    Content="◀"   Width="34" ToolTip="Назад (Alt+←)"    Click="Back_Click"/>
+                    <Button x:Name="ForwardBtn" Content="▶"   Width="34" ToolTip="Вперёд (Alt+→)"   Click="Forward_Click" Margin="4,0,0,0"/>
+                    <Button x:Name="ReloadBtn"  Content="⟳"   Width="34" ToolTip="Обновить (F5)"    Click="Reload_Click"  Margin="4,0,0,0"/>
+                    <Button x:Name="HomeBtn"    Content="⌂"   Width="34" ToolTip="Домой"            Click="Home_Click"    Margin="4,0,0,0"/>
+                </StackPanel>
+
+                <!-- Адресная строка -->
+                <Grid Grid.Column="1" Margin="8,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="LockIcon" Grid.Column="0" Text="\U0001F512" VerticalAlignment="Center" Margin="0,0,4,0"
+                               ToolTip="Соединение защищено"/>
+                    <TextBox x:Name="AddressBox" Grid.Column="1" VerticalContentAlignment="Center"
+                             KeyDown="AddressBox_KeyDown"
+                             ToolTip="Введите адрес или поисковый запрос (Ctrl+L)"/>
+                    <Button Grid.Column="2" Content="Перейти" Padding="10,2" Margin="6,0,0,0" Click="Go_Click"/>
+                </Grid>
+
+                <!-- Действия -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="BookmarkBtn" Content="☆" Width="34" ToolTip="Добавить в закладки" Click="Bookmark_Click"/>
+                    <Button Content="Инкогнито" Padding="8,2" Margin="4,0,0,0" ToolTip="Новое приватное окно" Click="Incognito_Click"/>
+                    <Button Content="＋" Width="34" Margin="4,0,0,0" ToolTip="Новая вкладка (Ctrl+T)" Click="NewTab_Click"/>
+                    <Button Content="☰" Width="34" Margin="4,0,0,0" ToolTip="История и закладки" Click="TogglePanel_Click"/>
+                    <Button Content="⚙" Width="34" Margin="4,0,0,0" ToolTip="Настройки" Click="Settings_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= ИНДИКАТОР ЗАГРУЗКИ ================= -->
+        <ProgressBar x:Name="LoadingBar" Grid.Row="1" Height="3" Maximum="100"
+                     IsIndeterminate="False" Visibility="Collapsed"/>
+
+        <!-- ================= ВКЛАДКИ + БОКОВАЯ ПАНЕЛЬ ================= -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TabControl x:Name="TabCtrl" Grid.Column="0" SelectionChanged="TabCtrl_SelectionChanged"
+                        BorderThickness="0"/>
+
+            <!-- Боковая панель: история / закладки -->
+            <Border x:Name="SidePanel" Grid.Column="1" Width="320" Visibility="Collapsed"
+                    BorderBrush="#CCCCCC" BorderThickness="1,0,0,0" Padding="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <RadioButton x:Name="HistoryRadio" Grid.Row="0" Content="История" GroupName="PanelTabs"
+                                 IsChecked="True" Checked="PanelTab_Changed" Margin="0,0,0,6"/>
+
+                    <ListBox x:Name="HistoryList" Grid.Row="1" MouseDoubleClick="List_OpenItem"
+                             ToolTip="Двойной клик — открыть"/>
+                    <ListBox x:Name="BookmarkList" Grid.Row="1" Visibility="Collapsed"
+                             MouseDoubleClick="List_OpenItem" ToolTip="Двойной клик — открыть"/>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button x:Name="PanelOpenBtn"  Content="Открыть" Padding="10,3" Click="Panel_Open_Click"/>
+                        <Button x:Name="PanelDeleteBtn" Content="Удалить" Padding="10,3" Margin="6,0,0,0" Click="Panel_Delete_Click"/>
+                        <Button x:Name="PanelClearBtn" Content="Очистить всё" Padding="10,3" Margin="6,0,0,0" Click="Panel_Clear_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= ПОИСК ПО СТРАНИЦЕ (Ctrl+F) ================= -->
+        <Border x:Name="FindBar" Grid.Row="3" Background="#FFF8E1" Padding="6,4" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Поиск по странице:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="FindBox" Width="300" VerticalContentAlignment="Center"
+                         KeyDown="FindBox_KeyDown"/>
+                <Button Content="Найти далее" Padding="10,3" Margin="8,0,0,0" Click="FindNext_Click"/>
+                <Button Content="✕" Width="30" Margin="8,0,0,0" ToolTip="Закрыть (Esc)" Click="FindClose_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ================= СТРОКА СОСТОЯНИЯ ================= -->
+        <StatusBar Grid.Row="4" Padding="6,2">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Готово"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>

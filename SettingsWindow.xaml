@@ -1,0 +1,28 @@
+<Window x:Class="KBrowser.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройки KBrowser" SizeToContent="Height" Width="460"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="16">
+        <TextBlock Text="Домашняя страница:" Margin="0,0,0,4"/>
+        <TextBox x:Name="HomeBox" Padding="4"/>
+
+        <TextBlock Text="Поисковая система (шаблон, {searchTerms} — запрос):" Margin="0,12,0,4"/>
+        <TextBox x:Name="SearchBox" Padding="4"/>
+
+        <CheckBox x:Name="KbNavCheck" Content="Включить клавиатурную навигацию (WASD, Q/E, Space, Enter, Esc)"
+                  Margin="0,14,0,0" IsChecked="True"/>
+        <CheckBox x:Name="AdBlockCheck" Content="Блокировать рекламу" Margin="0,8,0,0" IsChecked="True"/>
+
+        <TextBlock Text="Тема оформления:" Margin="0,14,0,4"/>
+        <ComboBox x:Name="ThemeBox" SelectedIndex="0">
+            <ComboBoxItem Content="Светлая"/>
+            <ComboBoxItem Content="Тёмная"/>
+        </ComboBox>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Сохранить" Width="90" IsDefault="True" Click="Ok_Click"/>
+            <Button Content="Отмена" Width="90" Margin="8,0,0,0" IsCancel="True" Click="Cancel_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

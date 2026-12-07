@@ -1,0 +1,12 @@
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Артефакты сборки .NET
+bin/
+obj/
+
+# Логи
+*.log
